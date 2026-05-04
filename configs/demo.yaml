@@ -1,0 +1,63 @@
+# UUGSMap full-pipeline configuration.
+# Replace paths with your own Sentinel-2/OVSS/validation data.
+
+project:
+  city_name: DemoCity
+  work_dir: ./outputs/DemoCity
+
+input:
+  # Folder containing original city-scale multispectral GeoTIFFs.
+  original_tif_dir: ./data/original_tifs
+  # Optional: one original tif for single-city scripts.
+  original_tif: ./data/original_tifs/DemoCity.tif
+  # Vegetation-index GeoTIFF, band 1 is used by default.
+  vegetation_index_tif: ./data/vegetation_indices/DemoCity_VIs.tif
+  # Optional point validation file.
+  validation_points: ./data/validation/DemoCity_points.shp
+
+paths:
+  tile_root: ./outputs/DemoCity/0_tiles_512
+  rendered_root: ./outputs/DemoCity/1_tiles_true_false
+  pred_root: ./outputs/DemoCity/2_tile_predictions
+  mosaic_root: ./outputs/DemoCity/3_mosaic_ovss
+  svim_root: ./outputs/DemoCity/4_svim
+  eval_root: ./outputs/DemoCity/5_evaluation
+
+crop:
+  tile_size: 512
+  stride: 256
+  skip_existing: true
+
+render:
+  # rasterio band indices start from 1.
+  true_bands: [1, 2, 3]
+  false_bands: [4, 1, 2]
+  percentile_low: 2.0
+  percentile_high: 98.0
+  skip_existing: true
+
+ovss:
+  enabled: true
+  device: cuda
+  clip_type: CLIP
+  vit_type: B
+  img_size: 512
+  true_prompt: ./prompts/cls_UG_RGB_MultiKeys.txt
+  false_prompt: ./prompts/cls_UG_NIRGB_MultiKeys.txt
+  skip_existing: true
+
+fusion:
+  green_value: 1
+  background_value: 0
+  nodata_value: 255
+
+svim:
+  band_index: 1
+  value_range: [-1.0, 1.0]
+  min_region_size: 0
+  output_name: green_mask_svim.tif
+
+evaluation:
+  enabled: false
+  label_field: classvalue
+  green_value: 1

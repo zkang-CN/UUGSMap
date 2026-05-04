@@ -1,0 +1,2 @@
+non-red regions, white, blue, green, dark blue, black
+intense reds, bright red, pink, dark red

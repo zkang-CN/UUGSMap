@@ -1,0 +1,2 @@
+buildings, water surfaces, background
+forest, grassland, tree, vegetation, farmland, cropland
